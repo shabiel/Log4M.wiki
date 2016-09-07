@@ -40,6 +40,34 @@ DEBUG.  If a given level, e.g., WARN, is selected, then logging calls with that
 level and those above it (e.g., FATAL and ERROR) are activated.  Usually, there
 would be more logging instances present at lower levels and more information.
 
+## Logging without using the `LOG4M CONFIG` file
+If you plan to deploy your logging code in production, you should always use
+the `LOG4M CONFIG` file. However, if you wish to take advantage of logging in a 
+very quick way for some debugging while developing, you can turn on logging by
+passing specifiers to INITEASY^XTMLOG:
+
+```
+D INITEASY^XTMLOG(CONFIG,LEVEL,NAME,XTLOGLIN,XTMLROUS,XTMLUSRS)
+```
+
+The only required parameter is CONFIG, and you can pass the C, G, or S, as
+detailed in the section below. If LEVEL isn't specified, it defaults to DEBUG,
+outputting everything. NAME defaults to XTMLOG if not passed in. XTLOGLIN 
+(standing for log line) is the caller's line if not passed in. XTMLROUS and
+XTMLUSRS are both comma delimited lists for routines and users which would
+turn on logging.
+
+A very simple example:
+
+(Note: SAVEARR prints arrays, and works best with sockets.)
+
+```
+D INITEASY^XTMLOG("S,127.0.0.1:9882")
+D DEBUG^XTMLOG("END OF PROCESSING")
+D SAVEARR^XTMLOG($NA(^TMP("XUDEVICE")))
+D ENDLOG^XTMLOG()
+```
+
 ## The `LOG4M CONFIG` file
 The NAME field (#.01) is used to identify the logging to be used.  This should
 be a unique name which is used within the source code to activate and terminate
@@ -136,13 +164,159 @@ is the message associated with the log entry, and %n is the line terminator
 (line-feed) which results in the output:
 
 ```
-%d                   %-5p      %L            %F                    %m
-20090218.103417 DEBUG LINE+3 ZZROUTINE – log output text
+%d              %-5p  %L     %F        - %m             %n
+20090218.103417 DEBUG LINE+3 ZZROUTINE – log output text\n
 ```
 
 In addition to those used in the default format, %c would indicate category
 (this would be specified only in the DETAILED CONFIG), %t would display the job
-number, and %M would indicate the current TAG within the routine (i.e., LINE in
+number, and %m would indicate the current TAG within the routine (i.e., LINE in
 the sample above).
 
+## Adding Logging to Source Code
+For the following discussion on logging, it will be assumed that an entry has
+been created with the NAME value of TEST_ENTRY, the EZ ENTRY value of C;G and
+the EZ LEVEL value of DEBUG.
 
+As indicated earlier, initiation of logging uses the FILEINIT entry in XTMLOG
+specifying the name of the LOG4M CONFIG file entry to be used.
+
+```
+S VALID=$$FILEINIT^XTMLOG("TEST_ENTRY")
+```
+
+The value returned is 1 if initiation of logging was successful and 0 if
+logging was not started. You can also start it with a DO rather an extrinsic
+function.
+
+And to terminate logging, the ENDLOG entry in XTMLOG is used, again specifying
+the name of the LOG4M CONFIG file entry used.
+
+```
+D ENDLOG^XTMLOG("TEST_ENTRY")
+```
+
+This call can be made safely without regard to whether initiation of logging
+was successful or not (If it wasn’t successful, there would be nothing for it
+to terminate). 
+
+Actual logging is done by using the entry in XTMLOG which matches the priority
+to be associated with the log entry (FAIL, ERROR, WARN, INFO, or DEBUG) and at
+least one argument, the text for the log entry, is required.
+
+```
+D FAIL^XTMLOG("Didn’t work here")
+```
+
+Since it is often desirable to include the value for a variable, instead of
+requiring the entry of code such as...
+
+```
+D ERROR^XTMLOG("Got here by mistake: VARIABLE="_VARIABLE)
+```
+
+... a second, optional, argument was added which can be one or more comma-separated
+variable names to be displayed along with the values for the variable(s).  The
+code
+
+```
+D WARN^XTMLOG("Got here by mistake","VARIABLE")
+```
+
+results in the output message being displayed as [the output displayed here
+shows only the message part and does not include the first part of the default
+output shown above, date-time, priority, line and routine information]
+
+```
+Got here by mistake – VARIABLE: value_of_variable
+```
+
+As mentioned, multiple variables may be entered together in the second
+argument, separated by commas
+
+```
+D INFO^XTMLOG("Entered tag","VAR1,VAR2,VAR3")
+```
+
+Results in the output being displayed (with VAR2 undefined) as
+
+```
+Entered tag – VAR1: value_of_var1
+Entered tag – VAR2: <undefined>
+Entered tag – VAR3: value_of_var3
+```
+
+There are times, however, when the variable may be an array, and its values are
+desired as well.  This takes a third, optional, argument.  A value of 1
+indicates that arrays, if present, should be expanded.
+
+```
+D DEBUG^XTMLOG("Analysis complete","VAR1,VAR2,VAR3(4)",1)
+```
+
+```
+Analysis complete – VAR1: value_of_var1
+Analysis complete – VAR2: value_of_var2
+Analysis complete – VAR2(1): value_of_var2(1)
+Analysis complete – VAR2(1,1): value_of_var2(1,1)
+Analysis complete – VAR3(4): <undefined>
+Analysis complete – VAR3(4,0): value_of_var3(4,0)
+Analysis complete – VAR3(4,1): value_of_var3(4,1)
+```
+This can be extended to closed global references as well
+
+```
+D DEBUG^XTMLOG("Lots of data","VAR1,"_$NA(^TMP($J,"XX")),1)
+```
+
+Resulting in output similar to
+
+```
+Lots of data – VAR1: value_of_var1
+Lots of data – ^TMP($J,"XX"): <undefined>
+Lots of data – ^TMP($J,"XX",1,0): value1
+Lots of data – ^TMP($J,"XX",1,1): value2
+Lots of data – ^TMP($J,"XX",2,0): value3
+```
+
+Currently, the expanded format does not work in streaming to
+a socket. For that, you have to use SAVEARR^XTMLOG:
+
+```
+D SAVEARR^XTMLOG($NA(^TMP($J,"XX")))
+```
+
+Resulting in output similar to
+
+```
+^TMP($J,"XX"): <undefined>
+^TMP($J,"XX",1,0): value1
+^TMP($J,"XX",1,1): value2
+^TMP($J,"XX",2,0): value3
+```
+
+With one to three arguments, a log entry can be created with the data necessary
+to provide an understanding of the location and critical values in the process.
+
+## Global Storage Format
+Data stored in a global location is stored in the ^XTMP global with subscripts:
+
+ 1.	the first subscript being the text specified (e.g., G,MYSTUFF using the subscript "MYSTUFF") or the default subscript "LOGDATA"; 
+ 2.	The second subscript is the user’s DUZ value (internal entry number in file 200);
+ 3.	the third subscript is the date-time the logging started in yymmdd.hhmmss format; 
+ 4.	the fourth subscript is the job number ($JOB);
+ 5.	the fifth subscript is the current date-time in the same format; 
+ 6.	the sixth subscript is a count of the number of separate times logging has been called; 
+ 7.	the seventh subscript is the TAG^ROUTINE from which the logging call is made; and  
+ 8.	the eighth subscript is a line count within the current logging call (for multiple variables, etc.). 
+
+```
+ ^XTMP("LOGDATA",20,"090218.111534",5400446,"090218.111534",8,"TAG+9^ZZROU",1)
+```
+
+The lifetime of the logged data associated with the first subscript of the
+global reference [e.g., the default ^XTMP("LOGDATA")] is set at or extended to
+one week from the most recent start of a logging process.
+
+The data associated with the global node is in the default format shown earlier
+(date-time, priority, line, routine, and text for the log entry).
