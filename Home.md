@@ -320,3 +320,123 @@ one week from the most recent start of a logging process.
 
 The data associated with the global node is in the default format shown earlier
 (date-time, priority, line, routine, and text for the log entry).
+
+## Viewing Log Data
+Log data sent to the console or to a socket can't be viewd again; however,
+data stored in ^XTMP can. The entry point VIEW/DISPALY/VIEWLOG/LOGVIEW^XTMLOG
+(all entry points are synonyms) will let you view logged data. Here's an 
+example of how to use it.
+
+```
+VX13>D VIEW^XTMLOG
+
+Select LOG4M CONFIG NAME: ?
+    Answer with LOG4M CONFIG NAME
+   Choose from:
+   XTMLT1
+   ZZUTXTL1
+
+Select LOG4M CONFIG NAME: XTMLT1
+Select NEW PERSON NAME: ?
+ Answer with NEW PERSON NAME, or INITIAL, or SSN, or VERIFY CODE, or
+     NICK NAME, or SERVICE/SECTION, or DEA#, or VA#, or IDENTIFIER, or
+     ALIAS, or NPI
+ Do you want the entire NEW PERSON List? Y  (Yes)
+   Choose from:
+   HABIEL,SAM        SMH          PHARMACIST
+
+Select NEW PERSON NAME: HABIEL,SAM       SMH          PHARMACIST
+Select Log Date: ?
+ Answer with Log Date NUMBER, or NAME
+ Do you want the entire 11-Entry Log Date List? Y  (Yes)
+   Choose from:
+   1            3160913.153957                    $J: 28300
+   2            3160913.153958                    $J: 28300
+   3            3160913.153959                    $J: 28300
+   4            3160913.154                       $J: 28300
+   5            3160913.154001                    $J: 28300
+   6            3160913.154002                    $J: 28300
+   7            3160913.154003                    $J: 28300
+   8            3160913.154004                    $J: 28300
+   9            3160913.154005                    $J: 28300
+   10           3160913.154006                    $J: 28300
+   11           3160913.154007                    $J: 28300
+
+Select Log Date: 3160913.154
+     1   3160913.154                              $J: 28300
+     2   3160913.154001                           $J: 28300
+     3   3160913.154002                           $J: 28300
+     4   3160913.154003                           $J: 28300
+     5   3160913.154004                           $J: 28300
+Press <RETURN> to see more, '^' to exit this list, OR
+CHOOSE 1-5: 2  9-13-2016@15:40:01                 $J: 28300
+                           ---- JOB NUMBER 28300 ----
+
+20160913.154001: INFO  TESTS+1 XTMLT1 - ENTERED TESTS
+
+================================================================================
+
+20160913.154001: DEBUG TESTS+2 XTMLT1 - TEST1 - DUZ: 118
+
+================================================================================
+
+20160913.154001: DEBUG TESTS+3 XTMLT1 - TEST2 - DUZ: 118
+20160913.154001: DEBUG TESTS+3 XTMLT1 - TEST2 - DUZ(0): #
+20160913.154001: DEBUG TESTS+3 XTMLT1 - TEST2 - DUZ(1):
+20160913.154001: DEBUG TESTS+3 XTMLT1 - TEST2 - DUZ(2): 1
+20160913.154001: DEBUG TESTS+3 XTMLT1 - TEST2 - DUZ("AG"): O
+20160913.154001: DEBUG TESTS+3 XTMLT1 - TEST2 - DUZ("BUF"): 1
+20160913.154001: DEBUG TESTS+3 XTMLT1 - TEST2 - DUZ("LANG"): 1
+
+================================================================================
+
+20160913.154001: DEBUG TESTS+9 XTMLT1 - TEST3 - ^TMP(28300,"VALUE"): VALUE
+
+================================================================================
+
+20160913.154001: DEBUG TESTS+10 XTMLT1 - TEST4 - DUZ: 118
+20160913.154001: DEBUG TESTS+10 XTMLT1 - TEST4 - ^TMP(28300,"VALUE"): VALUE
+
+================================================================================
+
+20160913.154001: DEBUG TESTS+11 XTMLT1 - TEST5 - ^TMP(28300): <undefined>
+20160913.154001: DEBUG TESTS+11 XTMLT1 - TEST5 - ^TMP(28300,"VALUE"): VALUE
+20160913.154001: DEBUG TESTS+11 XTMLT1 - TEST5 - ^TMP(28300,"VALUE1"): VALUE1
+20160913.154001: DEBUG TESTS+11 XTMLT1 - TEST5 - ^TMP(28300,"VALUE1",1): VALUE1,1
+20160913.154001: DEBUG TESTS+11 XTMLT1 - TEST5 - ^TMP(28300,"VALUE2"): VALUE2
+
+================================================================================
+
+20160913.154001: INFO  TESTS1+1 XTMLT2 - ENTERED TESTS1
+
+================================================================================
+
+20160913.154001: DEBUG TESTS1+2 XTMLT2 - VARIABLE - XX: 10
+
+================================================================================
+
+20160913.154001: INFO  TESTS+13 XTMLT1 - EXITING TESTS
+
+================================================================================
+```
+
+In your terminal, your output will be colorized as follows:
+ 
+ * Dates and Job Information are in Bold White
+ * Debug data is in Green.
+ * Divider Lines are in Red
+
+Once you are done with viewing the logs and no longer need them, you can 
+delete them by `D CLEAR^XTMLOG`
+
+```
+VX13>D CLEAR^XTMLOG
+
+Select LOG4M CONFIG NAME: ?
+    Answer with LOG4M CONFIG NAME
+   Choose from:
+   XTMLT1
+   ZZUTXTL1
+
+Select LOG4M CONFIG NAME: XTMLT1
+```
